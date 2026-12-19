@@ -29,14 +29,14 @@ window.ITALY_GUIDE_DATA = {
   ],
 
   mapStops: [
-    { key: "milan", name: "米蘭", dates: "02/02", x: 148, y: 108, labelPos: "left", dayId: "day-0202", note: "大教堂入內與登頂 · 艾曼紐二世拱廊" },
-    { key: "venice", name: "威尼斯", dates: "02/03", x: 248, y: 116, labelPos: "right", dayId: "day-0203", note: "聖馬可廣場 · 嘆息橋 · 貢多拉（適逢嘉年華）" },
-    { key: "cinqueterre", name: "五漁村", dates: "02/01", x: 140, y: 172, labelPos: "left", dayId: "day-0201", note: "沿海小火車串連懸崖村落" },
-    { key: "pisa", name: "比薩", dates: "02/01", x: 164, y: 212, labelPos: "left", dayId: "day-0201", note: "奇蹟廣場 · 比薩斜塔" },
-    { key: "florence", name: "佛羅倫斯", dates: "02/04", x: 204, y: 208, labelPos: "right", dayId: "day-0204", note: "聖母百花大教堂 · 領主廣場 · 老橋" },
-    { key: "siena", name: "西恩納", dates: "02/05", x: 202, y: 252, labelPos: "left", dayId: "day-0205", note: "紅磚舊城 · 貝殼形田野廣場" },
-    { key: "civita", name: "天空之城", dates: "01/31", x: 222, y: 296, labelPos: "right", dayId: "day-0131", note: "白露里治奧 · 300 公尺長橋進城" },
-    { key: "rome", name: "羅馬・梵蒂岡", dates: "01/31・02/06", x: 236, y: 344, labelPos: "right", dayId: "day-0206", note: "聖彼得大教堂 · 競技場 · 許願池 · 西班牙階梯" }
+    { key: "milan", name: "米蘭", dates: "02/02", x: 72.3, y: 61.1, dx: 0, dy: -19, anchor: "middle", dayId: "day-0202", note: "大教堂入內與登頂 · 艾曼紐二世拱廊" },
+    { key: "venice", name: "威尼斯", dates: "02/03", x: 214.3, y: 62.6, dx: 12, dy: -2, anchor: "start", dayId: "day-0203", note: "聖馬可廣場 · 嘆息橋 · 貢多拉（適逢嘉年華）" },
+    { key: "cinqueterre", name: "五漁村", dates: "02/01", x: 96.8, y: 147.9, dx: -12, dy: -4, anchor: "end", dayId: "day-0201", note: "沿海小火車串連懸崖村落" },
+    { key: "pisa", name: "比薩", dates: "02/01", x: 127.4, y: 172.1, dx: -12, dy: 4, anchor: "end", dayId: "day-0201", note: "奇蹟廣場 · 比薩斜塔" },
+    { key: "florence", name: "佛羅倫斯", dates: "02/04", x: 166.2, y: 169.2, dx: 12, dy: -4, anchor: "start", dayId: "day-0204", note: "聖母百花大教堂 · 領主廣場 · 老橋" },
+    { key: "siena", name: "西恩納", dates: "02/05", x: 169.6, y: 197.4, dx: 12, dy: 4, anchor: "start", dayId: "day-0205", note: "紅磚舊城 · 貝殼形田野廣場" },
+    { key: "civita", name: "天空之城", dates: "01/31", x: 205.2, y: 240.3, dx: -12, dy: 2, anchor: "end", dayId: "day-0131", note: "白露里治奧 · 300 公尺長橋進城" },
+    { key: "rome", name: "羅馬・梵蒂岡", dates: "01/31・02/06", x: 222.6, y: 284.8, dx: 12, dy: 3, anchor: "start", dayId: "day-0206", note: "聖彼得大教堂 · 競技場 · 許願池 · 西班牙階梯" }
   ],
 
   temperatures: [

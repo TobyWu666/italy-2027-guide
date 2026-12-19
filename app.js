@@ -51,9 +51,11 @@
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
-  // Theme Control
+  // Theme Control (with WebKit custom-property transition flush)
   function setTheme(mode, save) {
-    document.documentElement.setAttribute("data-theme", mode);
+    const root = document.documentElement;
+    root.classList.add("switching-theme");
+    root.setAttribute("data-theme", mode);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute("content", mode === "dark" ? "#161513" : "#F7F4EE");
@@ -62,6 +64,10 @@
       const on = btn.dataset.setTheme === mode;
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove("switching-theme");
     });
     if (save) {
       try {
@@ -75,12 +81,7 @@
     try {
       saved = localStorage.getItem("italy2027_theme");
     } catch (_) {}
-    if (saved === "light" || saved === "dark") {
-      setTheme(saved, false);
-    } else {
-      const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(dark ? "dark" : "light", false);
-    }
+    setTheme(saved === "dark" ? "dark" : "light", false);
     document.querySelectorAll(".theme-seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => setTheme(btn.dataset.setTheme, true));
     });
@@ -118,59 +119,73 @@
     });
   }
 
-  // Overview: Moment #2 Interactive Map + 10-Day Timeline
+  // Overview: Moment #2 Precision Natural Earth Cartographic Map + 10-Day Timeline
   function renderOverview() {
     const mapRoot = document.getElementById("map-root");
     const timelineRoot = document.getElementById("timeline-root");
+    const GEO = window.ITALY_MAP_GEO || { viewBox: "0 0 400 428", italyPath: "", neighborPath: "" };
     const stopMap = {};
     DATA.mapStops.forEach((s) => {
       stopMap[s.key] = s;
     });
 
     const nodesSvg = DATA.mapStops.map((s) => {
-      const dx = s.labelPos === "left" ? -10 : 10;
-      const anchor = s.labelPos === "left" ? "end" : "start";
+      const tx = s.x + (s.dx || 0);
+      const ty = s.y + (s.dy || 0);
+      const anchor = s.anchor || "start";
       return `
         <g class="map-stop ${s.key === activeCity ? "is-active" : ""}" data-city="${s.key}" tabindex="0" role="button" aria-label="${s.name} ${s.dates}">
-          <circle cx="${s.x}" cy="${s.y}" r="18" fill="transparent"></circle>
+          <circle cx="${s.x}" cy="${s.y}" r="16" fill="transparent"></circle>
           <circle class="map-dot" cx="${s.x}" cy="${s.y}" r="5"></circle>
-          <text class="map-name" x="${s.x + dx}" y="${s.y + 1}" text-anchor="${anchor}">${s.name}</text>
-          <text class="map-date" x="${s.x + dx}" y="${s.y + 14}" text-anchor="${anchor}">${s.dates}</text>
+          <text class="map-name" x="${tx}" y="${ty}" text-anchor="${anchor}">${s.name}</text>
+          <text class="map-date mono" x="${tx}" y="${ty + 13}" text-anchor="${anchor}">${s.dates}</text>
         </g>
       `;
     }).join("");
 
     mapRoot.innerHTML = `
-      <svg class="map-svg" viewBox="0 0 360 400" aria-label="義大利十日路線圖">
-        <path d="M84,62 L134,48 L194,44 L268,60 L298,92 L274,130 L254,140 L262,186 L286,230 L322,284 L342,310 L328,326 L306,310 L294,346 L272,366 L256,354 L264,322 L236,296 L208,276 L184,242 L158,212 L132,180 L106,166 L84,144 L76,100 Z"
-              fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.25" stroke-linejoin="round"/>
-        <path d="M214,372 L268,368 L258,394 L216,388 Z"
-              fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.25" stroke-linejoin="round"/>
-        <path d="M74,258 L104,256 L108,314 L76,316 Z"
-              fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.25" stroke-linejoin="round"/>
+      <svg class="map-svg" viewBox="${GEO.viewBox}" aria-label="義大利十日路線圖">
+        <!-- Surrounding European Landmasses (Natural Earth 1:10m) -->
+        <path d="${GEO.neighborPath}" fill="var(--map-neighbor)" stroke="var(--map-border-neighbor)" stroke-width="0.8" stroke-linejoin="round"/>
 
-        <!-- Signature Route Lines: Solid = Tour Bus, Dashed = High-Speed Rail -->
-        <path d="M236,344 Q232,318 222,296 Q188,256 164,212 Q148,194 140,172 Q136,140 148,108"
-              fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M204,208 Q198,230 202,252 Q216,300 236,344"
-              fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M148,108 Q198,92 248,116"
-              fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
-        <path d="M248,116 Q232,166 204,208"
-              fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <!-- Italy, Sicily/Sardinia & Enclaves (Natural Earth 1:10m) -->
+        <path d="${GEO.italyPath}" fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.15" stroke-linejoin="round"/>
+
+        <!-- Subtle Sea Labels -->
+        <text class="map-sea-label" x="96" y="324" text-anchor="middle">第勒尼安海</text>
+        <text class="map-sea-label" x="312" y="182" text-anchor="middle">亞得里亞海</text>
+
+        <!-- Tour Bus Routes (Solid Counter-Clockwise Coastal Northbound & Inland Southbound) -->
+        <path d="M222.6,284.8 Q209,264 205.2,240.3" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M205.2,240.3 Q153,220 127.4,172.1" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M127.4,172.1 Q109,162 96.8,147.9" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M96.8,147.9 Q76,108 72.3,61.1" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M166.2,169.2 L169.6,197.4" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M169.6,197.4 Q228,224 222.6,284.8" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+
+        <!-- High-Speed Rail Routes (Dashed: Milan -> Venice -> Florence) -->
+        <path d="M72.3,61.1 Q143,45 214.3,62.6" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-dasharray="5 4" stroke-linecap="round"/>
+        <path d="M214.3,62.6 Q191,114 166.2,169.2" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-dasharray="5 4" stroke-linecap="round"/>
+
+        <!-- Directional Chevrons along Loop -->
+        <path d="M158,208 L153,203 L159,201" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M140,50 L146,53 L140,56" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M213,229 L213,236 L207,232" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 
         ${nodesSvg}
       </svg>
 
-      <div class="map-meta-row">
-        <div class="route-key">
-          <span><i class="sig-line"></i>遊覽車</span>
-          <span><i class="sig-line dashed"></i>高速鐵路</span>
+      <div class="map-footer">
+        <div class="map-meta-row">
+          <div class="route-key">
+            <span><i class="sig-line"></i>遊覽車</span>
+            <span><i class="sig-line dashed"></i>高速鐵路</span>
+          </div>
+          <button type="button" class="quiet-link" id="orig-map-btn">檢視 PDF 原圖</button>
         </div>
-        <button type="button" class="quiet-link" id="orig-map-btn">檢視 PDF 原圖</button>
-      </div>
 
-      <div class="map-detail" id="map-detail-box"></div>
+        <div class="map-detail" id="map-detail-box"></div>
+      </div>
     `;
 
     timelineRoot.innerHTML = DATA.overviewTimeline.map((row) => `

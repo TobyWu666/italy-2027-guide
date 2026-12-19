@@ -16,7 +16,7 @@
     (function () {
       try {
         var t = localStorage.getItem("italy2027_theme");
-        if (t === "dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (t === "dark") {
           document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch (e) {}
@@ -85,14 +85,24 @@
 
   <main>
 
-    <!-- Hero: Asymmetric Split on Desktop, Reading Stack on Mobile -->
+    <!-- Hero: Editorial Booklet Cover on Mobile (PDF Page 1 Layout), Asymmetric Split on Desktop -->
     <section class="hero" aria-label="行程總覽封面">
       <div class="shell hero-grid">
-        <div>
-          <div class="hero-meta"><span class="mono">2027.01.30 – 02.08</span> · 東南旅遊「喜羊迎春」團</div>
-          <h1 class="hero-title display-serif">義大利 10 日行程攻略</h1>
+        <figure class="hero-visual" id="hero-visual-zoom">
+          <img src="assets/images/spots/01-civita.jpg" alt="白露里治奧天空之城與凝灰岩山谷" width="1280" height="848" fetchpriority="high">
+          <figcaption class="hero-visual-cap">
+            <span>白露里治奧（Civita di Bagnoregio）</span>
+            <span class="mono">01/31 首站</span>
+          </figcaption>
+        </figure>
+
+        <div class="hero-copy">
+          <div class="hero-date mono">2027.01.30 – 02.08</div>
+          <h1 class="hero-title display-serif">義大利<br>10 日行程攻略</h1>
+          <p class="hero-tour">東南旅遊「喜羊迎春」團</p>
+          <div class="hero-rule"></div>
           <p class="hero-lead">
-            1/30 深夜自桃園直飛羅馬，2/8 清晨返抵桃園。整理十日動線、二月氣溫穿搭、防扒與退稅規定、景點拍攝位置與伴手禮選購筆記。
+            1/30 晚間搭乘華航 CI75（23:25）自桃園直飛羅馬，2/8 清晨搭乘 CI76（05:35）返抵桃園。完整收錄十日動線、二月穿搭、防扒退稅與伴手禮選購筆記。
           </p>
           <div class="hero-actions">
             <button type="button" class="btn-solid" data-nav-target="sec-days">瀏覽每日行程</button>
@@ -101,19 +111,7 @@
               <span>下載 PDF 手冊</span>
             </a>
           </div>
-          <div class="hero-flights mono">
-            <div>去程 CI75 · 01/30 23:25 桃園 → 01/31 07:05 羅馬</div>
-            <div>回程 CI76 · 02/07 10:25 羅馬 → 02/08 05:35 桃園</div>
-          </div>
         </div>
-
-        <figure class="hero-visual" id="hero-visual-zoom" style="cursor:zoom-in;">
-          <img src="assets/images/spots/01-civita.jpg" alt="白露里治奧天空之城與凝灰岩山谷" width="1280" height="848" fetchpriority="high">
-          <figcaption>
-            <span>白露里治奧（Civita di Bagnoregio）</span>
-            <span class="mono">01/31 首站</span>
-          </figcaption>
-        </figure>
       </div>
     </section>
 
@@ -316,6 +314,7 @@
     <div class="lightbox-caption" id="lightbox-caption"></div>
   </div>
 
+  <script src="map-data.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
